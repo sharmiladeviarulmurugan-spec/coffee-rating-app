@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Coffee Rating Application</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5eee6;
+            text-align: center;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #603813;
+        }
+
+        #coffeeList {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .coffee-card {
+            background: white;
+            width: 220px;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px #ccc;
+        }
+
+        .leader {
+            border: 3px solid #d99b27;
+            background: #fff8df;
+        }
+
+        button {
+            background: #75452b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4d2b19;
+        }
+
+        .votes {
+            font-weight: bold;
+            color: #75452b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>☕ Coffee Rating Application</h1>
+    <p>Vote for your favourite coffee!</p>
+
+    <div id="coffeeList"></div>
+
+    <script>
+        async function loadCoffees() {
+            const response = await fetch("/items");
+            const coffees = await response.json();
+
+            const list = document.getElementById("coffeeList");
+            list.innerHTML = "";
+
+            coffees.forEach((coffee, index) => {
+                const card = document.createElement("div");
+                card.className = "coffee-card";
+
+                if (index === 0 && coffee.votes > 0) {
+                    card.classList.add("leader");
+                }
+
+                const name = document.createElement("h2");
+                name.textContent = coffee.name;
+
+                const votes = document.createElement("p");
+                votes.className = "votes";
+                votes.textContent = "Votes: " + coffee.votes;
+
+                const button = document.createElement("button");
+                button.textContent = "Vote";
+                button.onclick = () => voteCoffee(coffee.id);
+
+                card.appendChild(name);
+                card.appendChild(votes);
+                card.appendChild(button);
+
+                list.appendChild(card);
+            });
+        }
+
+        async function voteCoffee(id) {
+            const response = await fetch("/items/" + id + "/vote", {
+                method: "POST"
+            });
+
+            if (!response.ok) {
+                alert("Unable to record your vote.");
+                return;
+            }
+
+            await loadCoffees();
+        }
+
+        loadCoffees();
+    </script>
+
+</body>
+</html>
